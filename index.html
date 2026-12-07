@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python AI: Gesture Controlled Object | Alphagen Learning</title>
+
+  <!-- Google Fonts: Poppins & Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome & Canvas Confetti CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['Fira Code', 'monospace']
+          },
+          colors: {
+            alphagen: {
+              purple: '#5E48C4',
+              purpleDark: '#4A3AAD',
+              purpleMid: '#7B6ED4',
+              purplePale: '#EAE7FE',
+              purpleGhost: '#F5F4FF',
+              yellow: '#FFD071',
+              yellowDark: '#E6B84A',
+              yellowPale: '#FFF3CC',
+              nearBlack: '#1A1A1A',
+              darkGrey: '#404048',
+              midGrey: '#888896',
+              lightGrey: '#F2F2F4',
+              cyan: '#59E4FB',
+              cyanDark: '#055F6E',
+              cyanPale: '#E0FAFE',
+              coral: '#ED5661',
+              coralDark: '#993040',
+              coralPale: '#FFF0F1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      margin: 0;
+      padding: 12px;
+      background-color: #0f081d;
+      font-family: 'Poppins', sans-serif;
+      color: #1A1A1A;
+      overflow-x: hidden;
+      user-select: none;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .slide-stage {
+      width: 1280px;
+      height: 720px;
+      margin: 0 auto;
+      overflow: hidden;
+      box-sizing: border-box;
+      background-color: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+      border: 1px solid #EAE7FE;
+      transform-origin: top center;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide-panel {
+      width: 1280px;
+      height: 654px;
+      padding: 20px 40px 18px 40px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .slide-panel.active {
+      display: flex;
+    }
+
+    .btn-interactive {
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-interactive:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 20px -5px rgba(94, 72, 196, 0.3);
+    }
+    .btn-interactive:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .nav-bar {
+      width: 1280px;
+      margin: 12px auto 6px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      transform-origin: top center;
+    }
+
+    .nav-btn {
+      background: #2A1C68;
+      color: #FFD071;
+      border: 2px solid #5E48C4;
+      padding: 10px 24px;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: #5E48C4;
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .nav-btn.finish-btn {
+      background: #FFD071;
+      color: #1A1A1A;
+      border-color: #FFD071;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2A1C68;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dot-indicator.active {
+      background: #FFD071;
+      width: 22px;
+      border-radius: 8px;
+    }
+
+    .spark-wavy-underline {
+      display: inline-block;
+      color: #5E48C4;
+      border-bottom: 4px wavy #FFD071;
+    }
+
+    .quiz-option {
+      background: #ffffff;
+      border: 2px solid #EAE7FE;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1A1A1A;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      width: 100%;
+    }
+    .quiz-option:hover {
+      border-color: #5E48C4;
+      background: #F5F4FF;
+      transform: translateX(3px);
+    }
+    .quiz-option.selected-correct {
+      background: #f0fdf4 !important;
+      border-color: #22c55e !important;
+      color: #14532d !important;
+    }
+    .quiz-option.selected-wrong {
+      background: #FFF0F1 !important;
+      border-color: #ED5661 !important;
+      color: #993040 !important;
+    }
+
+    .game-grid-bg {
+      background-color: #0b1329;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .task-label {
+      transition: all 0.2s ease;
+    }
+    .task-label:has(input:checked) {
+      background-color: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .finger-toggle-btn {
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .finger-toggle-btn:hover {
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+
+<body>
+<div class="stage-wrapper">
+
+  <!-- TOP BRANDING BAR -->
+  <header class="w-full bg-alphagen-purpleDark px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-white shadow-md rounded-2xl mb-3 border border-alphagen-purpleMid">
+    <div class="flex items-center gap-3">
+      <div class="bg-alphagen-yellow text-alphagen-nearBlack px-4 py-2 rounded-xl font-extrabold text-xs md:text-sm shadow-sm flex items-center gap-2">
+        <span class="tracking-wide">ALPHAGEN LEARNING</span>
+      </div>
+      <span class="font-extrabold text-base md:text-lg tracking-tight text-white">
+        Python AI: Gesture Controlled Object
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button onclick="toggleAudio()" id="top-audio-btn" class="bg-alphagen-purple hover:bg-alphagen-purpleMid text-white p-2 rounded-lg transition-all" title="Toggle Sound">
+        <i class="fa-solid fa-volume-high text-base" id="sound-icon"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 1280x720 FIXED PRESENTATION STAGE -->
+  <div class="slide-stage">
+
+    <!-- Header Navigation Bar inside Stage -->
+    <header class="w-full bg-white border-b border-alphagen-purplePale px-6 py-2 flex items-center justify-between z-50">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-alphagen-purple flex items-center justify-center text-white text-lg shadow-md shadow-alphagen-purple/20">
+          <i class="fa-solid fa-hand-pointer"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm md:text-base text-alphagen-purple tracking-tight leading-tight">Python AI: Gesture Controlled Object</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5" id="header-dots-container"></div>
+
+      <div class="flex items-center gap-3">
+        <span id="slide-counter-pill" class="text-xs font-bold text-alphagen-purple bg-alphagen-purpleGhost px-3 py-1 rounded-full border border-alphagen-purplePale">
+          Slide 1 / 9
+        </span>
+
+        <select id="slide-dropdown" onchange="goToSlide(parseInt(this.value))" class="text-xs font-bold text-alphagen-nearBlack bg-alphagen-lightGrey hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-xl cursor-pointer focus:outline-none focus:border-alphagen-purple transition">
+          <option value="1">1. Welcome Screen</option>
+          <option value="2">2. Interactive Sandbox</option>
+          <option value="3">3. Hand Tracking Revision</option>
+          <option value="4">4. Core Concepts Revision</option>
+          <option value="5">5. Flow of Gesture Controlled Object</option>
+          <option value="6">6. How Fist Detection Works</option>
+          <option value="7">7. Gesture Control Template (Steps 1–4)</option>
+          <option value="8">8. Gesture Control Template (Steps 5–7)</option>
+          <option value="9">9. Knowledge Check &amp; Celebrate</option>
+        </select>
+
+        <button onclick="toggleAudio()" id="audio-btn" class="w-8 h-8 rounded-xl bg-alphagen-purpleGhost hover:bg-alphagen-purplePale text-alphagen-purple border border-alphagen-purplePale flex items-center justify-center text-xs transition btn-interactive" title="Toggle Sound">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= SLIDE 1: WELCOME SCREEN ================= -->
+    <div id="slide-1" class="slide-panel active justify-center items-center text-center">
+      <div class="inline-flex items-center gap-2 bg-alphagen-purpleGhost border-2 border-alphagen-purplePale text-alphagen-purple text-xs font-extrabold px-6 py-2 rounded-full mb-6 tracking-wider uppercase">
+        <i class="fa-solid fa-wand-magic-sparkles text-alphagen-yellowDark"></i> PYTHON AI MODULE
+      </div>
+
+      <h1 class="text-5xl md:text-6xl font-extrabold text-alphagen-nearBlack mb-8 tracking-tight leading-tight max-w-4xl">
+        Python AI: <span class="spark-wavy-underline">Gesture Controlled Object</span>
+      </h1>
+
+      <button onclick="nextSlide(); playSound('pop')" class="bg-alphagen-yellow hover:bg-alphagen-yellowDark text-alphagen-nearBlack font-extrabold text-xl px-12 py-4 rounded-2xl shadow-xl btn-interactive flex items-center gap-3">
+        <span>Start Exploring</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+    <!-- ================= SLIDE 2: INTERACTIVE SANDBOX ================= -->
+    <div id="slide-2" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Interactive Sandbox</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Move the Object with Your Finger!</h2>
+      </div>
+
+      <div class="grid grid-cols-12 gap-6 my-auto items-stretch">
+        <!-- Interactive Object Simulator (7 cols) -->
+        <div class="col-span-7 bg-slate-900 border-2 border-slate-800 rounded-3xl p-4 text-white flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-2 text-xs font-mono">
+              <span class="text-alphagen-yellow font-bold uppercase"><i class="fa-solid fa-vector-square mr-1"></i> GESTURE OBJECT STAGE</span>
+              <span id="object-status-pill" class="text-emerald-400 font-bold">DRAG ☝️ FINGER BELOW TO MOVE OBJECT</span>
+            </div>
+
+            <!-- Stage Box with Movable Colored Square & Finger Below It -->
+            <div class="game-grid-bg h-64 rounded-2xl border-2 border-slate-700 relative overflow-hidden select-none" id="object-sim-box">
+              <!-- Movable Colored Square Sprite -->
+              <div id="controlled-square" class="absolute rounded-xl shadow-lg border-2 border-white/80 flex items-center justify-center font-mono text-[11px] font-bold text-slate-950 transition-colors duration-200" style="width: 68px; height: 68px; left: 296px; top: 58px; background-color: #59E4FB;">
+                SPRITE
+              </div>
+
+              <!-- Draggable Finger Emoji Positioned Below the Object -->
+              <div id="finger-object-handle" class="absolute cursor-grab active:cursor-grabbing text-4xl select-none pointer-events-auto" style="left: 330px; top: 152px; transform: translate(-50%, -20%); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.7));">
+                ☝️
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono text-slate-400">Brush Color:</span>
+              <button onclick="setObjectColor('#59E4FB', this)" class="color-swatch w-7 h-7 rounded-full bg-cyan-400 border-2 border-white ring-2 ring-alphagen-yellow btn-interactive" title="Cyan"></button>
+              <button onclick="setObjectColor('#10B981', this)" class="color-swatch w-7 h-7 rounded-full bg-emerald-500 border-2 border-white btn-interactive" title="Emerald"></button>
+              <button onclick="setObjectColor('#FFD071', this)" class="color-swatch w-7 h-7 rounded-full bg-amber-300 border-2 border-white btn-interactive" title="Yellow"></button>
+              <button onclick="setObjectColor('#ED5661', this)" class="color-swatch w-7 h-7 rounded-full bg-rose-500 border-2 border-white btn-interactive" title="Coral"></button>
+              <button onclick="setObjectColor('#A855F7', this)" class="color-swatch w-7 h-7 rounded-full bg-purple-500 border-2 border-white btn-interactive" title="Purple"></button>
+            </div>
+            <button onclick="resetObjectPosition()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg text-slate-300 font-mono btn-interactive">
+              Reset Position ↺
+            </button>
+          </div>
+        </div>
+
+        <!-- Reflection & Real-Life Applications (5 cols) -->
+        <div class="col-span-5 bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div>
+              <span class="text-[11px] font-extrabold text-alphagen-purple uppercase block mb-1">OBSERVATION CHECK</span>
+              <h3 class="font-extrabold text-sm text-alphagen-nearBlack mb-1.5">What did you observe?</h3>
+              <textarea placeholder="Type your observations here..." class="w-full h-24 p-3 text-xs bg-white rounded-xl border border-alphagen-purplePale focus:border-alphagen-purple outline-none font-sans resize-none"></textarea>
+            </div>
+
+            <div>
+              <span class="text-[11px] font-extrabold text-alphagen-yellowDark uppercase block mb-1">REAL-LIFE APPLICATIONS</span>
+              <h3 class="font-extrabold text-sm text-alphagen-nearBlack mb-2">Where can this particular application be used?</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
+                <div class="bg-white p-2.5 rounded-xl border border-alphagen-purplePale flex items-center gap-2">
+                  <i class="fa-solid fa-gamepad text-purple-600"></i>
+                  <span>Touchless Gaming</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-alphagen-purplePale flex items-center gap-2">
+                  <i class="fa-solid fa-tv text-cyan-600"></i>
+                  <span>Smart TV Control</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-alphagen-purplePale flex items-center gap-2">
+                  <i class="fa-solid fa-vr-cardboard text-amber-600"></i>
+                  <span>AR / VR Interfaces</span>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl border border-alphagen-purplePale flex items-center gap-2">
+                  <i class="fa-solid fa-hand-holding-medical text-emerald-600"></i>
+                  <span>Sterile Medical Screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-2.5 rounded-xl border border-alphagen-purplePale text-xs font-bold text-alphagen-purple text-center">
+            Pick a brush color and drag the finger to move the square!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 3: HAND TRACKING REVISION (GATED UNLOCK) ================= -->
+    <div id="slide-3" class="slide-panel bg-white justify-between">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Hand Tracking Revision</span>
+          <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Unlock the Hand Tracking Revision</h2>
+        </div>
+        <div id="gate-badge" class="bg-amber-100 text-amber-800 border border-amber-300 px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-lock"></i> Step 1 Locked — Answer Question 1 to Unlock
+        </div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-6 my-auto items-stretch">
+        <!-- Left Column: Gated Library Question + Follow-up Questions (7 cols) -->
+        <div class="col-span-7 bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-4 flex flex-col justify-between">
+          <!-- Gate Question 1 -->
+          <div class="bg-white border-2 border-alphagen-purple rounded-2xl p-3.5 shadow-sm">
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase inline-block mb-1">GATE QUESTION 1</span>
+            <h3 class="font-extrabold text-xs text-alphagen-nearBlack mb-2">
+              For moving an object using a finger, which library do you think we will be using?
+            </h3>
+            <div class="flex gap-2">
+              <input id="library-guess-input" type="text" placeholder="Type library name here..." onkeydown="if(event.key==='Enter') checkLibraryInput()" class="flex-1 px-3 py-2 text-xs font-mono font-bold bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-xl focus:border-alphagen-purple outline-none">
+              <button onclick="checkLibraryInput()" class="bg-alphagen-purple hover:bg-alphagen-purpleDark text-white font-extrabold text-xs px-4 py-2 rounded-xl btn-interactive">
+                Check <i class="fa-solid fa-key ml-1"></i>
+              </button>
+            </div>
+            <div id="library-feedback" class="text-[11px] font-bold mt-1.5 min-h-[16px]"></div>
+          </div>
+
+          <!-- Locked Follow-Up Questions (Revealed only when MediaPipe is entered) -->
+          <div id="unlocked-questions-area" class="hidden space-y-2.5 mt-2">
+            <!-- Q2: How many landmarks -->
+            <div class="bg-white border border-alphagen-purplePale rounded-2xl p-2.5">
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">2. How many landmarks does MediaPipe detect on a hand?</h4>
+              <div class="grid grid-cols-4 gap-2">
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono">14 landmarks</button>
+                <button onclick="checkSlide3MCQ(this, true)" class="quiz-option justify-center font-mono">21 landmarks</button>
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono">10 landmarks</button>
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono">25 landmarks</button>
+              </div>
+            </div>
+
+            <!-- Q3: Index finger landmark -->
+            <div class="bg-white border border-alphagen-purplePale rounded-2xl p-2.5">
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">3. Which landmark number represents the Index Finger Tip?</h4>
+              <div class="grid grid-cols-4 gap-2">
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono">4</button>
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono">12</button>
+                <button onclick="checkSlide3MCQ(this, true)" class="quiz-option justify-center font-mono">8</button>
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono">5</button>
+              </div>
+            </div>
+
+            <!-- Q4: Syntax used -->
+            <div class="bg-white border border-alphagen-purplePale rounded-2xl p-2.5">
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">4. What is the syntax used to access a specific landmark from a detected hand?</h4>
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono text-[11px]">hand.get_point[8]</button>
+                <button onclick="checkSlide3MCQ(this, true)" class="quiz-option justify-center font-mono text-[11px]">hand_landmarks.landmark</button>
+                <button onclick="checkSlide3MCQ(this, false)" class="quiz-option justify-center font-mono text-[11px]">mp_hands.landmarks()</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Placeholder message while locked -->
+          <div id="locked-questions-placeholder" class="flex-1 flex flex-col items-center justify-center text-center p-4 bg-white/60 rounded-2xl border border-dashed border-alphagen-purpleMid mt-2">
+            <i class="fa-solid fa-lock text-2xl text-alphagen-purpleMid mb-2"></i>
+            <p class="text-xs font-bold text-alphagen-darkGrey">Enter the correct library name above to unlock the remaining revision questions!</p>
+          </div>
+        </div>
+
+        <!-- Right Column: Hidden at beginning, revealed ONLY when MediaPipe is entered (5 cols) -->
+        <div class="col-span-5 flex flex-col">
+          <!-- Unlocked Hand Landmark Diagram (Hidden initially) -->
+          <div id="hand-landmark-card" class="hidden flex-1 bg-slate-900 border-2 border-slate-800 rounded-3xl p-4 text-white flex-col justify-between shadow-xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-2 text-xs font-mono">
+              <span class="text-alphagen-yellow font-bold uppercase"><i class="fa-solid fa-hand mr-1"></i> HAND LANDMARKS</span>
+              <span class="text-emerald-400 font-bold">MEDIAPIPE</span>
+            </div>
+
+            <div class="w-full h-80 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center p-2">
+              <svg viewBox="0 0 320 300" class="w-full h-full">
+                <!-- Bone connections -->
+                <path d="M160,270 L115,220 L75,175 L50,140 L35,115" stroke="#475569" stroke-width="3" fill="none"></path>
+                <path d="M160,270 L125,170 L110,115 L100,75 L95,45" stroke="#475569" stroke-width="3" fill="none"></path>
+                <path d="M160,270 L160,160 L160,105 L160,65 L160,35" stroke="#475569" stroke-width="3" fill="none"></path>
+                <path d="M160,270 L195,170 L210,115 L220,80 L225,50" stroke="#475569" stroke-width="3" fill="none"></path>
+                <path d="M160,270 L225,200 L245,160 L260,130 L270,105" stroke="#475569" stroke-width="3" fill="none"></path>
+                <path d="M115,220 L125,170 L160,160 L195,170 L225,200 Z" stroke="#475569" stroke-width="2" fill="#1e293b" fill-opacity="0.4"></path>
+
+                <!-- Wrist -->
+                <circle cx="160" cy="270" r="6" fill="#ED5661"></circle>
+                <text x="160" y="288" fill="#94a3b8" font-size="10" font-family="Fira Code" text-anchor="middle">0</text>
+
+                <!-- Thumb -->
+                <circle cx="115" cy="220" r="5" fill="#7B6ED4"></circle>
+                <circle cx="75" cy="175" r="5" fill="#7B6ED4"></circle>
+                <circle cx="50" cy="140" r="5" fill="#7B6ED4"></circle>
+                <circle cx="35" cy="115" r="6" fill="#FFD071"></circle>
+                <text x="22" y="112" fill="#FFD071" font-size="10" font-family="Fira Code" text-anchor="end">4</text>
+
+                <!-- Index -->
+                <circle cx="125" cy="170" r="5" fill="#7B6ED4"></circle>
+                <text x="112" y="174" fill="#94a3b8" font-size="10" font-family="Fira Code" text-anchor="end">5</text>
+                <circle cx="110" cy="115" r="5" fill="#7B6ED4"></circle>
+                <circle cx="100" cy="75" r="5" fill="#7B6ED4"></circle>
+                <circle cx="95" cy="45" r="8" fill="#59E4FB" stroke="#ffffff" stroke-width="2"></circle>
+                <text x="95" y="30" fill="#59E4FB" font-size="11" font-weight="bold" font-family="Fira Code" text-anchor="middle">8 (Index Tip)</text>
+
+                <!-- Middle -->
+                <circle cx="160" cy="160" r="5" fill="#7B6ED4"></circle>
+                <text x="150" y="154" fill="#94a3b8" font-size="10" font-family="Fira Code" text-anchor="end">9</text>
+                <circle cx="160" cy="105" r="5" fill="#7B6ED4"></circle>
+                <circle cx="160" cy="65" r="5" fill="#7B6ED4"></circle>
+                <circle cx="160" cy="35" r="6" fill="#FFD071"></circle>
+                <text x="160" y="22" fill="#FFD071" font-size="10" font-family="Fira Code" text-anchor="middle">12</text>
+
+                <!-- Ring -->
+                <circle cx="195" cy="170" r="5" fill="#7B6ED4"></circle>
+                <text x="206" y="174" fill="#94a3b8" font-size="10" font-family="Fira Code">13</text>
+                <circle cx="210" cy="115" r="5" fill="#7B6ED4"></circle>
+                <circle cx="220" cy="80" r="5" fill="#7B6ED4"></circle>
+                <circle cx="225" cy="50" r="6" fill="#FFD071"></circle>
+                <text x="234" y="45" fill="#FFD071" font-size="10" font-family="Fira Code">16</text>
+
+                <!-- Pinky -->
+                <circle cx="225" cy="200" r="5" fill="#7B6ED4"></circle>
+                <text x="236" y="204" fill="#94a3b8" font-size="10" font-family="Fira Code">17</text>
+                <circle cx="245" cy="160" r="5" fill="#7B6ED4"></circle>
+                <circle cx="260" cy="130" r="5" fill="#7B6ED4"></circle>
+                <circle cx="270" cy="105" r="6" fill="#FFD071"></circle>
+                <text x="280" y="102" fill="#FFD071" font-size="10" font-family="Fira Code">20</text>
+              </svg>
+            </div>
+
+            <div class="bg-black/60 p-2 rounded-xl border border-slate-800 text-center text-xs font-mono text-cyan-300 mt-2">
+              Hand skeleton &amp; landmark indices unlocked!
+            </div>
+          </div>
+
+          <!-- Placeholder Box when Locked -->
+          <div id="hand-landmark-locked-box" class="flex-1 bg-slate-100 border-2 border-dashed border-slate-300 rounded-3xl p-6 flex flex-col items-center justify-center text-center">
+            <div class="w-14 h-14 rounded-2xl bg-slate-200 text-slate-400 flex items-center justify-center text-2xl mb-3">
+              <i class="fa-solid fa-eye-slash"></i>
+            </div>
+            <h3 class="font-extrabold text-sm text-slate-600 mb-1">Hand Model Hidden</h3>
+            <p class="text-xs text-slate-500 max-w-xs">Answer Question 1 on the left to reveal the MediaPipe hand landmark diagram.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 4: CORE CONCEPTS REVISION (6 MCQs) ================= -->
+    <div id="slide-4" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Concepts Revision</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Core Concepts You Need to Remember</h2>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 my-auto">
+        <!-- Q1: Flip Frame -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3 rounded-2xl flex flex-col justify-between">
+          <div>
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase inline-block mb-1">1. FLIP FRAME</span>
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">How do we flip a webcam frame horizontally?</h4>
+            <div class="space-y-1">
+              <button onclick="checkConceptQ(this, true, 'c1')" class="quiz-option font-mono text-[11px]">cv2.flip(frame, 1)</button>
+              <button onclick="checkConceptQ(this, false, 'c1')" class="quiz-option font-mono text-[11px]">cv2.mirror(frame, 0)</button>
+              <button onclick="checkConceptQ(this, false, 'c1')" class="quiz-option font-mono text-[11px]">cv2.rotate(frame, 180)</button>
+            </div>
+          </div>
+          <div id="c1-fb" class="hidden text-[10px] font-bold mt-1 text-center"></div>
+        </div>
+
+        <!-- Q2: Convert to RGB -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3 rounded-2xl flex flex-col justify-between">
+          <div>
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase inline-block mb-1">2. BGR TO RGB</span>
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">How do we convert a frame from BGR to RGB?</h4>
+            <div class="space-y-1">
+              <button onclick="checkConceptQ(this, false, 'c2')" class="quiz-option font-mono text-[11px]">cv2.toRGB(frame)</button>
+              <button onclick="checkConceptQ(this, true, 'c2')" class="quiz-option font-mono text-[11px]">cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)</button>
+              <button onclick="checkConceptQ(this, false, 'c2')" class="quiz-option font-mono text-[11px]">cv2.convert(frame, 'RGB')</button>
+            </div>
+          </div>
+          <div id="c2-fb" class="hidden text-[10px] font-bold mt-1 text-center"></div>
+        </div>
+
+        <!-- Q3: Random Color -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3 rounded-2xl flex flex-col justify-between">
+          <div>
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase inline-block mb-1">3. RANDOM COLOR</span>
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">How do we generate a random color channel (0–255)?</h4>
+            <div class="space-y-1">
+              <button onclick="checkConceptQ(this, false, 'c3')" class="quiz-option font-mono text-[11px]">random.color(0, 255)</button>
+              <button onclick="checkConceptQ(this, false, 'c3')" class="quiz-option font-mono text-[11px]">random.choice(255)</button>
+              <button onclick="checkConceptQ(this, true, 'c3')" class="quiz-option font-mono text-[11px]">random.randint(0, 255)</button>
+            </div>
+          </div>
+          <div id="c3-fb" class="hidden text-[10px] font-bold mt-1 text-center"></div>
+        </div>
+
+        <!-- Q4: Create Rectangle -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3 rounded-2xl flex flex-col justify-between">
+          <div>
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase inline-block mb-1">4. DRAW RECTANGLE</span>
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">Which OpenCV syntax draws a rectangle sprite?</h4>
+            <div class="space-y-1">
+              <button onclick="checkConceptQ(this, true, 'c4')" class="quiz-option font-mono text-[11px]">cv2.rectangle(frame, pt1, pt2, color, -1)</button>
+              <button onclick="checkConceptQ(this, false, 'c4')" class="quiz-option font-mono text-[11px]">cv2.drawBox(frame, x, y, size)</button>
+              <button onclick="checkConceptQ(this, false, 'c4')" class="quiz-option font-mono text-[11px]">cv2.square(frame, pt1, pt2, color)</button>
+            </div>
+          </div>
+          <div id="c4-fb" class="hidden text-[10px] font-bold mt-1 text-center"></div>
+        </div>
+
+        <!-- Q5: Put Text on Screen -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3 rounded-2xl flex flex-col justify-between">
+          <div>
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase inline-block mb-1">5. DISPLAY TEXT</span>
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">Which function writes text instructions on screen?</h4>
+            <div class="space-y-1">
+              <button onclick="checkConceptQ(this, false, 'c5')" class="quiz-option font-mono text-[11px]">cv2.writeText(frame, text, pos)</button>
+              <button onclick="checkConceptQ(this, true, 'c5')" class="quiz-option font-mono text-[11px]">cv2.putText(frame, text, org, font, scale, color, thick)</button>
+              <button onclick="checkConceptQ(this, false, 'c5')" class="quiz-option font-mono text-[11px]">cv2.addLabel(frame, text, color)</button>
+            </div>
+          </div>
+          <div id="c5-fb" class="hidden text-[10px] font-bold mt-1 text-center"></div>
+        </div>
+
+        <!-- Q6: Image Height, Width & Channels -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3 rounded-2xl flex flex-col justify-between">
+          <div>
+            <span class="bg-alphagen-purple text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase inline-block mb-1">6. IMAGE DIMENSIONS</span>
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">How do you get the height, width, and channels of an image?</h4>
+            <div class="space-y-1">
+              <button onclick="checkConceptQ(this, false, 'c6')" class="quiz-option font-mono text-[11px]">h, w, c = frame.size()</button>
+              <button onclick="checkConceptQ(this, false, 'c6')" class="quiz-option font-mono text-[11px]">h, w, c = cv2.dimensions(frame)</button>
+              <button onclick="checkConceptQ(this, true, 'c6')" class="quiz-option font-mono text-[11px]">h, w, c = frame.shape</button>
+            </div>
+          </div>
+          <div id="c6-fb" class="hidden text-[10px] font-bold mt-1 text-center"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 5: FLOW OF GESTURE CONTROLLED OBJECT (7-STEP FULL-SCREEN FLOWCHART) ================= -->
+    <div id="slide-5" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Program Architecture</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Flow of Gesture Controlled Object</h2>
+      </div>
+
+      <!-- Full-Screen Connected 7-Step Flowchart -->
+      <div class="flex-1 flex flex-col justify-center gap-6 my-auto bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-6">
+        <!-- Row 1: Steps 1 -> 2 -> 3 -> 4 -->
+        <div class="grid grid-cols-11 items-center gap-2">
+          <!-- Step 1 -->
+          <div class="col-span-2 bg-white border-2 border-alphagen-purple rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 1</span>
+              <span class="text-2xl">📦</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Import Libraries</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Load OpenCV, MediaPipe, and Random tools.</p>
+          </div>
+
+          <!-- Arrow 1->2 -->
+          <div class="col-span-1 flex justify-center text-alphagen-purple text-2xl font-extrabold">
+            <i class="fa-solid fa-arrow-right-long"></i>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="col-span-2 bg-white border-2 border-alphagen-purple rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 2</span>
+              <span class="text-2xl">🖐️</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Initialize Hand &amp; Camera</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Set up MediaPipe Hands detector &amp; open webcam.</p>
+          </div>
+
+          <!-- Arrow 2->3 -->
+          <div class="col-span-1 flex justify-center text-alphagen-purple text-2xl font-extrabold">
+            <i class="fa-solid fa-arrow-right-long"></i>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="col-span-2 bg-white border-2 border-alphagen-purple rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 3</span>
+              <span class="text-2xl">🟩</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Create Sprite Values</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Set initial x, y, size, color &amp; fist status.</p>
+          </div>
+
+          <!-- Arrow 3->4 -->
+          <div class="col-span-1 flex justify-center text-alphagen-purple text-2xl font-extrabold">
+            <i class="fa-solid fa-arrow-right-long"></i>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="col-span-2 bg-alphagen-yellowPale border-2 border-alphagen-yellowDark rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-alphagen-nearBlack text-alphagen-yellow text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 4</span>
+              <span class="text-2xl">🔄</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Capture &amp; Prepare Frame</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Read frame in loop, flip horizontally &amp; convert to RGB.</p>
+          </div>
+        </div>
+
+        <!-- Connector Down from Step 4 to Row 2 -->
+        <div class="grid grid-cols-11 items-center">
+          <div class="col-span-9"></div>
+          <div class="col-span-2 flex justify-center text-alphagen-purple text-2xl font-extrabold">
+            <i class="fa-solid fa-arrow-down-long"></i>
+          </div>
+        </div>
+
+        <!-- Row 2: Steps 7 <- 6 <- 5 (flowing right-to-left or centered cleanly) -->
+        <div class="grid grid-cols-11 items-center gap-2">
+          <div class="col-span-1"></div>
+
+          <!-- Step 7 -->
+          <div class="col-span-3 bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 7</span>
+              <span class="text-2xl">🖥️</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Draw Sprite &amp; Display</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Draw square + text on screen, show window &amp; exit on 'q'.</p>
+          </div>
+
+          <!-- Arrow 6->7 -->
+          <div class="col-span-1 flex justify-center text-alphagen-purple text-2xl font-extrabold">
+            <i class="fa-solid fa-arrow-left-long"></i>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="col-span-3 bg-rose-50 border-2 border-alphagen-coral rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-alphagen-coral text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 6</span>
+              <span class="text-2xl">✊🎨</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Fist Detection &amp; Color</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Count folded fingers; if 4+, pick a new random color.</p>
+          </div>
+
+          <!-- Arrow 5->6 -->
+          <div class="col-span-1 flex justify-center text-alphagen-purple text-2xl font-extrabold">
+            <i class="fa-solid fa-arrow-left-long"></i>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="col-span-2 bg-cyan-50 border-2 border-alphagen-cyanDark rounded-2xl p-4 shadow-sm text-center h-44 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="bg-alphagen-cyanDark text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">STEP 5</span>
+              <span class="text-2xl">☝️🎯</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-alphagen-nearBlack leading-snug">Track Finger &amp; Move</h3>
+            <p class="text-xs text-alphagen-darkGrey font-medium leading-snug">Find index tip (8) &amp; update sprite_x, sprite_y.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 6: HOW FIST DETECTION WORKS (Y-COORDINATE COMPARISON) ================= -->
+    <div id="slide-6" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Gesture Logic</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">How Fist Detection Works (Tip Y vs. Base Y)</h2>
+      </div>
+
+      <div class="grid grid-cols-12 gap-5 my-auto items-stretch">
+        <!-- Left (5 cols): Interactive Hand SVG + Y-Coordinate Live Comparison Box -->
+        <div class="col-span-5 bg-slate-900 border-2 border-slate-800 rounded-3xl p-4 text-white flex flex-col justify-between shadow-xl">
+          <!-- Condition Banner on Top -->
+          <div class="bg-slate-950 border border-slate-700 rounded-xl p-2 font-mono text-xs flex items-center justify-between">
+            <span class="text-cyan-300 font-bold">if tip.y &gt; base.y: folded += 1</span>
+            <span class="bg-alphagen-purple px-2.5 py-0.5 rounded-lg text-alphagen-yellow font-extrabold">
+              Folded: <span id="folded-count-display">0</span> / 4
+            </span>
+          </div>
+
+          <!-- Hand Skeleton SVG (Click Fingers to Fold/Unfold) -->
+          <div class="w-full h-56 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center p-1 my-1.5 relative">
+            <svg viewBox="0 0 320 250" class="w-full h-full">
+              <!-- Y-axis guide -->
+              <text x="12" y="22" fill="#64748b" font-size="9" font-family="Fira Code">y = 0.1 (Top)</text>
+              <text x="12" y="238" fill="#64748b" font-size="9" font-family="Fira Code">y = 0.9 (Bottom)</text>
+
+              <!-- Palm Base -->
+              <path d="M115,190 L125,140 L160,135 L195,140 L225,165 L160,230 Z" stroke="#475569" stroke-width="2" fill="#1e293b" fill-opacity="0.5"></path>
+
+              <!-- Thumb (4) -->
+              <line x1="115" y1="190" x2="55" y2="120" stroke="#64748b" stroke-width="3"></line>
+              <circle cx="55" cy="120" r="6" fill="#FFD071"></circle>
+              <text x="42" y="116" fill="#FFD071" font-size="10" font-family="Fira Code" text-anchor="end">4</text>
+
+              <!-- Index Finger (Base 5, Tip 8) -->
+              <g class="finger-toggle-btn" onclick="toggleFingerFold('index')">
+                <line id="index-bone" x1="125" y1="140" x2="105" y2="42" stroke="#59E4FB" stroke-width="4"></line>
+                <circle cx="125" cy="140" r="6" fill="#94a3b8"></circle>
+                <text x="113" y="144" fill="#cbd5e1" font-size="10" font-family="Fira Code" text-anchor="end">5</text>
+                <circle id="index-tip-dot" cx="105" cy="42" r="8" fill="#59E4FB" stroke="#fff" stroke-width="2"></circle>
+                <text id="index-tip-label" x="105" y="28" fill="#59E4FB" font-size="11" font-weight="bold" font-family="Fira Code" text-anchor="middle">8</text>
+              </g>
+
+              <!-- Middle Finger (Base 9, Tip 12) -->
+              <g class="finger-toggle-btn" onclick="toggleFingerFold('middle')">
+                <line id="middle-bone" x1="160" y1="135" x2="160" y2="34" stroke="#59E4FB" stroke-width="4"></line>
+                <circle cx="160" cy="135" r="6" fill="#94a3b8"></circle>
+                <text x="148" y="130" fill="#cbd5e1" font-size="10" font-family="Fira Code" text-anchor="end">9</text>
+                <circle id="middle-tip-dot" cx="160" cy="34" r="8" fill="#59E4FB" stroke="#fff" stroke-width="2"></circle>
+                <text id="middle-tip-label" x="160" y="20" fill="#59E4FB" font-size="11" font-weight="bold" font-family="Fira Code" text-anchor="middle">12</text>
+              </g>
+
+              <!-- Ring Finger (Base 13, Tip 16) -->
+              <g class="finger-toggle-btn" onclick="toggleFingerFold('ring')">
+                <line id="ring-bone" x1="195" y1="140" x2="212" y2="44" stroke="#59E4FB" stroke-width="4"></line>
+                <circle cx="195" cy="140" r="6" fill="#94a3b8"></circle>
+                <text x="206" y="144" fill="#cbd5e1" font-size="10" font-family="Fira Code">13</text>
+                <circle id="ring-tip-dot" cx="212" cy="44" r="8" fill="#59E4FB" stroke="#fff" stroke-width="2"></circle>
+                <text id="ring-tip-label" x="212" y="30" fill="#59E4FB" font-size="11" font-weight="bold" font-family="Fira Code" text-anchor="middle">16</text>
+              </g>
+
+              <!-- Pinky Finger (Base 17, Tip 20) -->
+              <g class="finger-toggle-btn" onclick="toggleFingerFold('pinky')">
+                <line id="pinky-bone" x1="225" y1="165" x2="262" y2="85" stroke="#59E4FB" stroke-width="4"></line>
+                <circle cx="225" cy="165" r="6" fill="#94a3b8"></circle>
+                <text x="236" y="169" fill="#cbd5e1" font-size="10" font-family="Fira Code">17</text>
+                <circle id="pinky-tip-dot" cx="262" cy="85" r="8" fill="#59E4FB" stroke="#fff" stroke-width="2"></circle>
+                <text id="pinky-tip-label" x="262" y="71" fill="#59E4FB" font-size="11" font-weight="bold" font-family="Fira Code" text-anchor="middle">20</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Live Tip Y vs Base Y Inspector Box -->
+          <div id="y-coord-readout" class="bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs font-mono">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-alphagen-yellow font-bold" id="inspected-finger-title">Click any finger (8, 12, 16, 20) to fold!</span>
+              <span id="inspected-finger-state" class="px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 text-[10px] font-bold">OPEN</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="bg-slate-900 p-1.5 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-400 block">Base Joint Y</span>
+                <span id="base-y-val" class="text-sm font-extrabold text-white">0.55</span>
+              </div>
+              <div id="tip-y-box" class="bg-slate-900 p-1.5 rounded-lg border border-slate-800">
+                <span class="text-[10px] text-slate-400 block">Fingertip Y</span>
+                <span id="tip-y-val" class="text-sm font-extrabold text-cyan-400">0.22</span>
+              </div>
+            </div>
+            <p id="y-comparison-explain" class="text-[11px] text-slate-300 font-sans mt-1.5 text-center">
+              When open: <strong class="text-cyan-300">tip.y (0.22) &lt; base.y (0.55)</strong> — fingertip is higher up on screen.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right (7 cols): Live Color-Changing Rectangle + Quick Check Questions -->
+        <div class="col-span-7 bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-3xl p-4 flex flex-col justify-between">
+          <!-- Top: Live Sprite Preview & Fold All / Open All Controls -->
+          <div class="bg-white border-2 border-alphagen-purplePale rounded-2xl p-3.5 flex items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="text-[10px] font-extrabold text-alphagen-purple uppercase tracking-wider block">LIVE FIST TRIGGER OUTPUT</span>
+              <h3 class="font-extrabold text-sm text-alphagen-nearBlack" id="fist-status-heading">Hand Open (0 / 4 Folded)</h3>
+              <p class="text-xs text-alphagen-darkGrey">Fold all 4 fingers one by one. When <code class="font-mono font-bold text-purple-700">folded_fingers == 4</code>, the rectangle changes color!</p>
+              <div class="flex gap-2 pt-1">
+                <button onclick="setAllFingers(true)" class="bg-alphagen-purple hover:bg-alphagen-purpleDark text-white text-xs font-bold px-3 py-1.5 rounded-xl btn-interactive">
+                  Make Fist ✊
+                </button>
+                <button onclick="setAllFingers(false)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-xl btn-interactive">
+                  Open Hand 🖐️
+                </button>
+              </div>
+            </div>
+
+            <!-- Color-Changing Rectangle -->
+            <div class="flex flex-col items-center">
+              <div id="fist-demo-rect" class="w-28 h-28 rounded-2xl border-4 border-slate-900 shadow-lg flex items-center justify-center font-mono text-xs font-extrabold text-slate-950 transition-colors duration-300" style="background-color: #59E4FB;">
+                COLOR
+              </div>
+              <span id="fist-color-hex" class="text-[11px] font-mono font-bold text-slate-600 mt-1">#59E4FB</span>
+            </div>
+          </div>
+
+          <!-- Bottom: Quick Understanding Questions -->
+          <div class="space-y-2 mt-2">
+            <span class="text-[11px] font-extrabold text-alphagen-purple uppercase tracking-wider block">QUICK UNDERSTANDING CHECK</span>
+
+            <div class="bg-white border border-alphagen-purplePale rounded-2xl p-2.5">
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">1. When a finger folds down, what happens to its fingertip <code class="font-mono">tip.y</code> value?</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="checkFistQ(this, true)" class="quiz-option text-[11px]">It increases and becomes greater than base.y</button>
+                <button onclick="checkFistQ(this, false)" class="quiz-option text-[11px]">It decreases and becomes smaller than base.y</button>
+              </div>
+            </div>
+
+            <div class="bg-white border border-alphagen-purplePale rounded-2xl p-2.5">
+              <h4 class="font-extrabold text-xs text-alphagen-nearBlack mb-1.5">2. Why do we use <code class="font-mono">if not fist_detected:</code> before changing the color?</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="checkFistQ(this, false)" class="quiz-option text-[11px]">To stop the webcam from closing</button>
+                <button onclick="checkFistQ(this, true)" class="quiz-option text-[11px]">So the color changes once per fist instead of flashing rapidly</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 7: GESTURE CONTROL TEMPLATE (FLOWCHART STEPS 1–4) ================= -->
+    <div id="slide-7" class="slide-panel bg-white justify-between">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Coding Activity • Part 1</span>
+          <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Gesture Control Template (Steps 1 – 4)</h2>
+        </div>
+
+        <button onclick="downloadPythonTemplate()" class="bg-alphagen-yellow hover:bg-alphagen-yellowDark text-alphagen-nearBlack font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-md btn-interactive flex items-center gap-2">
+          <i class="fa-solid fa-download"></i>
+          <span>Download Student Template (.py)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 my-auto">
+        <!-- FLOWCHART STEP 1 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 1: Import Libraries</span>
+              <span class="text-lg">📦</span>
+            </div>
+            <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-center cursor-pointer text-xs">
+              <input type="checkbox" class="tpl-check w-4 h-4 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+              <span class="font-bold text-slate-800"><strong>:</strong> Import libraries for computer vision, hand tracking, and random numbers.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- FLOWCHART STEP 2 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 2: Initialize Hand &amp; Camera</span>
+              <span class="text-lg">🖐️</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2 flex gap-2.5 items-center cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Initialize MediaPipe Hands detector and drawing utility.</span>
+              </label>
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2 flex gap-2.5 items-center cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Turn on and capture the webcam stream.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOWCHART STEP 3 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 3: Create Sprite Values</span>
+              <span class="text-lg">🟩</span>
+            </div>
+            <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-center cursor-pointer text-xs">
+              <input type="checkbox" class="tpl-check w-4 h-4 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+              <span class="font-bold text-slate-800"><strong></strong> Initialize sprite x, y position, size, color, and set fist detected to False.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- FLOWCHART STEP 4 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 4: Capture &amp; Prepare Frame</span>
+              <span class="text-lg">🔄</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2 flex gap-2.5 items-center cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Read webcam frame inside the loop and break if not captured.</span>
+              </label>
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2 flex gap-2.5 items-center cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Flip frame horizontally, convert color space, and read dimensions.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tpl-status-1" class="p-2 bg-alphagen-purpleGhost border border-alphagen-purplePale rounded-xl text-xs font-bold text-alphagen-purple text-center">
+        Template Checklist Progress: <span class="tpl-count-label text-alphagen-yellowDark font-extrabold">0 / 13</span> Milestones Completed
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 8: GESTURE CONTROL TEMPLATE (FLOWCHART STEPS 5–7) ================= -->
+    <div id="slide-8" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Coding Activity • Part 2</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Gesture Control Template (Steps 5 – 7)</h2>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 my-auto items-stretch">
+        <!-- FLOWCHART STEP 5 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 5: Track Finger &amp; Move</span>
+              <span class="text-lg">☝️</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Loop through detected hands and draw the hand skeleton landmarks.</span>
+              </label>
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Get the index fingertip landmark and update sprite x, y coordinates to follow it.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOWCHART STEP 6 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 6: Fist Detection &amp; Color</span>
+              <span class="text-lg">✊🎨</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Retrieve the middle, ring, and pinky fingertip landmarks to compare with base joints.</span>
+              </label>
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> When 4 or more fingers are folded into a fist, assign a new random color to the sprite.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FLOWCHART STEP 7 -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="bg-alphagen-purple text-white text-xs font-extrabold px-3 py-0.5 rounded-full">STEP 7: Draw Sprite &amp; Display</span>
+              <span class="text-lg">🖥️</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Draw the rectangle sprite and display on-screen text instructions.</span>
+              </label>
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Show the output window, read keyboard input, and break on 'q'.</span>
+              </label>
+              <label class="task-label bg-white border border-alphagen-purplePale rounded-xl p-2.5 flex gap-2.5 items-start cursor-pointer">
+                <input type="checkbox" class="tpl-check w-4 h-4 mt-0.5 accent-purple-600 cursor-pointer" onchange="updateTemplateProgress()">
+                <span class="font-bold text-slate-800"><strong></strong> Release the webcam and close all OpenCV windows.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tpl-status-2" class="p-2 bg-alphagen-purpleGhost border border-alphagen-purplePale rounded-xl text-xs font-bold text-alphagen-purple text-center">
+        Template Checklist Progress: <span class="tpl-count-label text-alphagen-yellowDark font-extrabold">0 / 13</span> Milestones Completed
+      </div>
+    </div>
+
+    <!-- ================= SLIDE 9: FINAL KNOWLEDGE CHECK & CELEBRATE ================= -->
+    <div id="slide-9" class="slide-panel bg-white justify-between">
+      <div>
+        <span class="text-xs uppercase font-extrabold tracking-wider text-alphagen-purple bg-alphagen-purpleGhost px-4 py-1.5 rounded-md border border-alphagen-purplePale">Final Quiz</span>
+        <h2 class="text-2xl font-extrabold text-alphagen-purple mt-2">Knowledge Check &amp; Celebrate!</h2>
+      </div>
+
+      <div class="space-y-3 my-auto">
+        <!-- Question 1: Folded Fingers Count -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3.5 rounded-2xl flex items-center justify-between gap-4">
+          <div class="max-w-md">
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack">1. What should the <code class="font-mono">folded_fingers</code> count be to trigger a fist gesture?</h4>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option font-mono">folded_fingers == 1</button>
+            <button onclick="checkFinalQuiz(this, true)" class="quiz-option font-mono">folded_fingers &gt;= 4</button>
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option font-mono">folded_fingers == 0</button>
+          </div>
+        </div>
+
+        <!-- Question 2: Base Finger Landmark Values -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3.5 rounded-2xl flex items-center justify-between gap-4">
+          <div class="max-w-md">
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack">2. Which landmark indices represent the four finger base joints (Index, Middle, Ring, Pinky)?</h4>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option font-mono">8, 12, 16, 20</button>
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option font-mono">1, 2, 3, 4</button>
+            <button onclick="checkFinalQuiz(this, true)" class="quiz-option font-mono">5, 9, 13, 17</button>
+          </div>
+        </div>
+
+        <!-- Question 3: Folded Finger Y-Coordinate Condition -->
+        <div class="bg-alphagen-purpleGhost border-2 border-alphagen-purplePale p-3.5 rounded-2xl flex items-center justify-between gap-4">
+          <div class="max-w-md">
+            <h4 class="font-extrabold text-xs text-alphagen-nearBlack">3. How do we check in Python if the index finger is folded down?</h4>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="checkFinalQuiz(this, true)" class="quiz-option font-mono">index_tip.y &gt; index_base.y</button>
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option font-mono">index_tip.y &lt; index_base.y</button>
+            <button onclick="checkFinalQuiz(this, false)" class="quiz-option font-mono">index_tip.x == index_base.x</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grand Celebration Button -->
+      <div>
+        <button onclick="triggerGrandCelebration()" class="w-full bg-alphagen-yellow hover:bg-alphagen-yellowDark text-alphagen-nearBlack font-extrabold py-3.5 rounded-2xl text-base btn-interactive shadow-lg flex items-center justify-center gap-3">
+          <i class="fa-solid fa-trophy text-alphagen-purple text-xl"></i>
+          <span>Celebrate Completion!</span>
+          <span>🎉</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Control Bar -->
+  <div class="nav-bar">
+    <button id="prev-btn" class="nav-btn btn-interactive" onclick="prevSlide()" disabled>
+      <i class="fa-solid fa-arrow-left"></i>
+      <span>Previous</span>
+    </button>
+
+    <span class="text-xs font-semibold text-white/90">
+      Use Arrow Keys (← / →) or buttons to navigate slides
+    </span>
+
+    <button id="next-btn" class="nav-btn btn-interactive" onclick="handleNextOrFinish()">
+      <span id="next-btn-text">Next</span>
+      <i id="next-btn-icon" class="fa-solid fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ================= JAVASCRIPT SYSTEM ================= -->
+<script>
+let currentSlide = 1;
+const totalSlides = 9;
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+/* Web Audio Synthesizer */
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'correct') {
+      o.type = 'sine';
+      o.frequency.setValueAtTime(523, now);
+      o.frequency.exponentialRampToValueAtTime(659, now + 0.15);
+      g.gain.setValueAtTime(0.1, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      o.start();
+      o.stop(now + 0.3);
+    } else if (type === 'wrong') {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(180, now);
+      o.frequency.linearRampToValueAtTime(110, now + 0.2);
+      g.gain.setValueAtTime(0.1, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+      o.start();
+      o.stop(now + 0.25);
+    } else {
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(360, now);
+      o.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+      g.gain.setValueAtTime(0.1, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      o.start();
+      o.stop(now + 0.08);
+    }
+  } catch (e) {}
+}
+
+function toggleAudio() {
+  soundEnabled = !soundEnabled;
+  const iconHtml = soundEnabled ? '<i class="fa-solid fa-volume-high"></i>' : '<i class="fa-solid fa-volume-xmark"></i>';
+  const topAudioBtn = document.getElementById('top-audio-btn');
+  const stageAudioBtn = document.getElementById('audio-btn');
+  if (topAudioBtn) topAudioBtn.innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high text-base"></i>' : '<i class="fa-solid fa-volume-xmark text-base"></i>';
+  if (stageAudioBtn) stageAudioBtn.innerHTML = iconHtml;
+}
+
+/* Confetti Celebrations */
+function triggerSuccessConfetti() {
+  playSound('correct');
+  if (typeof confetti === 'function') {
+    confetti({ particleCount: 75, spread: 60, origin: { y: 0.6 } });
+  }
+}
+
+function triggerGrandCelebration() {
+  playSound('correct');
+  if (typeof confetti === 'function') {
+    confetti({
+      particleCount: 160,
+      spread: 90,
+      origin: { y: 0.5 },
+      colors: ['#5E48C4', '#FFD071', '#59E4FB', '#ED5661', '#10B981']
+    });
+    setTimeout(() => {
+      confetti({ particleCount: 90, angle: 60, spread: 55, origin: { x: 0 } });
+      confetti({ particleCount: 90, angle: 120, spread: 55, origin: { x: 1 } });
+    }, 250);
+  }
+}
+
+/* Navigation System */
+function initHeaderDots() {
+  const c = document.getElementById('header-dots-container');
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 1; i <= totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot-indicator ' + (i === 1 ? 'active' : '');
+    d.onclick = () => goToSlide(i);
+    c.appendChild(d);
+  }
+}
+
+function updateSlideDisplay() {
+  document.querySelectorAll('.slide-panel').forEach((p, i) => p.classList.toggle('active', i + 1 === currentSlide));
+  document.querySelectorAll('.dot-indicator').forEach((d, i) => d.classList.toggle('active', i + 1 === currentSlide));
+
+  const counterPill = document.getElementById('slide-counter-pill');
+  const dropdown = document.getElementById('slide-dropdown');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const nextBtnText = document.getElementById('next-btn-text');
+  const nextBtnIcon = document.getElementById('next-btn-icon');
+
+  if (counterPill) counterPill.innerText = `Slide ${currentSlide} / ${totalSlides}`;
+  if (dropdown) dropdown.value = currentSlide;
+  if (prevBtn) prevBtn.disabled = currentSlide === 1;
+
+  if (nextBtn && nextBtnText && nextBtnIcon) {
+    if (currentSlide === totalSlides) {
+      nextBtnText.innerText = 'Finish';
+      nextBtnIcon.className = 'fa-solid fa-flag-checkered';
+      nextBtn.classList.add('finish-btn');
+    } else {
+      nextBtnText.innerText = 'Next';
+      nextBtnIcon.className = 'fa-solid fa-arrow-right';
+      nextBtn.classList.remove('finish-btn');
+    }
+  }
+
+  if (currentSlide === 2) {
+    initObjectSandbox();
+  }
+}
+
+function handleNextOrFinish() {
+  if (currentSlide === totalSlides) {
+    triggerGrandCelebration();
+  } else {
+    nextSlide();
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < totalSlides) {
+    currentSlide++;
+    updateSlideDisplay();
+    playSound('pop');
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 1) {
+    currentSlide--;
+    updateSlideDisplay();
+    playSound('pop');
+  }
+}
+
+function goToSlide(n) {
+  if (n >= 1 && n <= totalSlides) {
+    currentSlide = n;
+    updateSlideDisplay();
+    playSound('pop');
+  }
+}
+
+function fitStageToScreen() {
+  const stage = document.querySelector('.slide-stage');
+  const nav = document.querySelector('.nav-bar');
+  if (!stage) return;
+  const availableWidth = window.innerWidth - 32;
+  if (availableWidth < 1280) {
+    const scale = availableWidth / 1280;
+    stage.style.transform = `scale(${scale})`;
+    stage.style.marginBottom = `-${720 * (1 - scale)}px`;
+    if (nav) nav.style.transform = `scale(${scale})`;
+  } else {
+    stage.style.transform = 'none';
+    stage.style.marginBottom = '0px';
+    if (nav) nav.style.transform = 'none';
+  }
+}
+
+/* ================= SLIDE 2: GESTURE OBJECT SANDBOX ================= */
+let isDraggingObjectFinger = false;
+
+function initObjectSandbox() {
+  const simBox = document.getElementById('object-sim-box');
+  const fingerHandle = document.getElementById('finger-object-handle');
+  const square = document.getElementById('controlled-square');
+  if (!simBox || !fingerHandle || !square) return;
+
+  fingerHandle.onmousedown = (e) => {
+    isDraggingObjectFinger = true;
+    e.preventDefault();
+  };
+
+  simBox.onmousemove = (e) => {
+    if (!isDraggingObjectFinger) return;
+    const rect = simBox.getBoundingClientRect();
+    const rawX = e.clientX - rect.left;
+    const rawY = e.clientY - rect.top;
+
+    const clampedX = Math.max(40, Math.min(rect.width - 40, rawX));
+    const clampedY = Math.max(85, Math.min(rect.height - 30, rawY));
+
+    fingerHandle.style.left = `${clampedX}px`;
+    fingerHandle.style.top = `${clampedY}px`;
+
+    const sqX = clampedX - 34;
+    const sqY = clampedY - 94;
+    square.style.left = `${sqX}px`;
+    square.style.top = `${sqY}px`;
+
+    const pill = document.getElementById('object-status-pill');
+    if (pill) pill.innerText = `SPRITE AT: (X=${Math.round(sqX)}, Y=${Math.round(sqY)})`;
+  };
+
+  window.addEventListener('mouseup', () => {
+    if (isDraggingObjectFinger) {
+      isDraggingObjectFinger = false;
+      const pill = document.getElementById('object-status-pill');
+      if (pill) pill.innerText = 'DRAG ☝️ FINGER BELOW TO MOVE OBJECT';
+    }
+  });
+}
+
+function setObjectColor(hex, btn) {
+  const square = document.getElementById('controlled-square');
+  if (square) square.style.backgroundColor = hex;
+  document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('ring-2', 'ring-alphagen-yellow'));
+  if (btn) btn.classList.add('ring-2', 'ring-alphagen-yellow');
+  playSound('pop');
+}
+
+function resetObjectPosition() {
+  const fingerHandle = document.getElementById('finger-object-handle');
+  const square = document.getElementById('controlled-square');
+  if (fingerHandle) {
+    fingerHandle.style.left = '330px';
+    fingerHandle.style.top = '152px';
+  }
+  if (square) {
+    square.style.left = '296px';
+    square.style.top = '58px';
+  }
+  playSound('pop');
+}
+
+/* ================= SLIDE 3: HAND TRACKING REVISION (GATED UNLOCK) ================= */
+let libraryUnlocked = false;
+
+function checkLibraryInput() {
+  const input = document.getElementById('library-guess-input');
+  const fb = document.getElementById('library-feedback');
+  if (!input || !fb) return;
+
+  const val = input.value.trim().toLowerCase().replace(/\s+/g, '');
+  if (val === 'mediapipe') {
+    fb.innerHTML = '<span class="text-emerald-700">✅ Correct! MediaPipe unlocked the hand landmarks and follow-up questions!</span>';
+    if (!libraryUnlocked) {
+      libraryUnlocked = true;
+      document.getElementById('unlocked-questions-area').classList.remove('hidden');
+      document.getElementById('locked-questions-placeholder').classList.add('hidden');
+      document.getElementById('hand-landmark-locked-box').classList.add('hidden');
+
+      const handCard = document.getElementById('hand-landmark-card');
+      handCard.classList.remove('hidden');
+      handCard.classList.add('flex');
+
+      const badge = document.getElementById('gate-badge');
+      badge.className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-2';
+      badge.innerHTML = '<i class="fa-solid fa-lock-open"></i> Unlocked: MediaPipe';
+      triggerSuccessConfetti();
+    } else {
+      playSound('correct');
+    }
+  } else if (val === '') {
+    fb.innerHTML = '<span class="text-rose-700">⚠️ Type the library name first! Hint: The name starts with an M.</span>';
+    playSound('wrong');
+  } else {
+    fb.innerHTML = '<span class="text-rose-700">❌ Not quite! Put the correct name — hint: the name starts with an M.</span>';
+    playSound('wrong');
+  }
+}
+
+function checkSlide3MCQ(btn, isCorrect) {
+  const box = btn.closest('.bg-white');
+  box.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    playSound('correct');
+  } else {
+    btn.classList.add('selected-wrong');
+    playSound('wrong');
+  }
+}
+
+/* ================= SLIDE 4: CORE CONCEPTS REVISION ================= */
+function checkConceptQ(btn, isCorrect, qId) {
+  const card = btn.closest('.bg-alphagen-purpleGhost');
+  const fb = document.getElementById(`${qId}-fb`);
+  card.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    fb.innerText = '✅ Correct!';
+    fb.className = 'text-[10px] font-bold mt-1 text-center text-emerald-700 block';
+    triggerSuccessConfetti();
+  } else {
+    btn.classList.add('selected-wrong');
+    fb.innerText = '❌ Try again!';
+    fb.className = 'text-[10px] font-bold mt-1 text-center text-rose-700 block';
+    playSound('wrong');
+  }
+}
+
+/* ================= SLIDE 6: FIST DETECTION SIMULATOR (Y-COORDINATE COMPARISON) ================= */
+const fingerMeta = {
+  index:  { label: 'Index Finger (Tip 8 vs Base 5)',  openTip: [105, 42],  foldedTip: [120, 178], baseY: '0.56', openY: '0.17', foldedY: '0.71' },
+  middle: { label: 'Middle Finger (Tip 12 vs Base 9)', openTip: [160, 34],  foldedTip: [160, 176], baseY: '0.54', openY: '0.14', foldedY: '0.70' },
+  ring:   { label: 'Ring Finger (Tip 16 vs Base 13)',  openTip: [212, 44],  foldedTip: [198, 178], baseY: '0.56', openY: '0.18', foldedY: '0.71' },
+  pinky:  { label: 'Pinky Finger (Tip 20 vs Base 17)', openTip: [262, 85],  foldedTip: [232, 198], baseY: '0.66', openY: '0.34', foldedY: '0.79' }
+};
+
+const fingerFoldState = { index: false, middle: false, ring: false, pinky: false };
+const demoColors = ['#59E4FB', '#10B981', '#FFD071', '#ED5661', '#A855F7', '#F97316'];
+let demoColorIndex = 0;
+let wasFistBefore = false;
+
+function toggleFingerFold(key) {
+  fingerFoldState[key] = !fingerFoldState[key];
+  renderFistState(key);
+}
+
+function setAllFingers(folded) {
+  Object.keys(fingerFoldState).forEach(k => fingerFoldState[k] = folded);
+  renderFistState('index');
+}
+
+function renderFistState(activeKey) {
+  let count = 0;
+  Object.keys(fingerFoldState).forEach(k => {
+    const isFolded = fingerFoldState[k];
+    if (isFolded) count++;
+    const meta = fingerMeta[k];
+    const [tx, ty] = isFolded ? meta.foldedTip : meta.openTip;
+
+    const bone = document.getElementById(`${k}-bone`);
+    const dot = document.getElementById(`${k}-tip-dot`);
+    const lbl = document.getElementById(`${k}-tip-label`);
+
+    if (bone) {
+      bone.setAttribute('x2', tx);
+      bone.setAttribute('y2', ty);
+      bone.setAttribute('stroke', isFolded ? '#ED5661' : '#59E4FB');
+    }
+    if (dot) {
+      dot.setAttribute('cx', tx);
+      dot.setAttribute('cy', ty);
+      dot.setAttribute('fill', isFolded ? '#ED5661' : '#59E4FB');
+    }
+    if (lbl) {
+      lbl.setAttribute('x', tx);
+      lbl.setAttribute('y', isFolded ? ty + 18 : ty - 14);
+      lbl.setAttribute('fill', isFolded ? '#ED5661' : '#59E4FB');
+    }
+  });
+
+  // Update Y-Coordinate Inspector for clicked finger
+  if (activeKey && fingerMeta[activeKey]) {
+    const meta = fingerMeta[activeKey];
+    const isFolded = fingerFoldState[activeKey];
+    const currentTipY = isFolded ? meta.foldedY : meta.openY;
+
+    document.getElementById('inspected-finger-title').innerText = meta.label;
+    document.getElementById('base-y-val').innerText = meta.baseY;
+    document.getElementById('tip-y-val').innerText = currentTipY;
+
+    const statePill = document.getElementById('inspected-finger-state');
+    const tipBox = document.getElementById('tip-y-box');
+    const tipValEl = document.getElementById('tip-y-val');
+    const explainEl = document.getElementById('y-comparison-explain');
+
+    if (isFolded) {
+      statePill.innerText = 'FOLDED (+1)';
+      statePill.className = 'px-2 py-0.5 rounded bg-rose-950 text-rose-300 text-[10px] font-bold';
+      tipBox.className = 'bg-rose-950/60 p-1.5 rounded-lg border-2 border-rose-500';
+      tipValEl.className = 'text-sm font-extrabold text-rose-400';
+      explainEl.innerHTML = `Folded down! <strong class="text-rose-400">tip.y (${currentTipY}) &gt; base.y (${meta.baseY})</strong> — fingertip Y increased!`;
+    } else {
+      statePill.innerText = 'OPEN';
+      statePill.className = 'px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 text-[10px] font-bold';
+      tipBox.className = 'bg-slate-900 p-1.5 rounded-lg border border-slate-800';
+      tipValEl.className = 'text-sm font-extrabold text-cyan-400';
+      explainEl.innerHTML = `Open up! <strong class="text-cyan-300">tip.y (${currentTipY}) &lt; base.y (${meta.baseY})</strong> — fingertip is above base joint.`;
+    }
+  }
+
+  document.getElementById('folded-count-display').innerText = count;
+  const heading = document.getElementById('fist-status-heading');
+
+  if (count >= 4) {
+    heading.innerHTML = '<span class="text-emerald-700">✊ Fist Detected (4 / 4 Folded) — Color Changed!</span>';
+    if (!wasFistBefore) {
+      demoColorIndex = (demoColorIndex + 1) % demoColors.length;
+      const newHex = demoColors[demoColorIndex];
+      document.getElementById('fist-demo-rect').style.backgroundColor = newHex;
+      document.getElementById('fist-color-hex').innerText = newHex;
+      triggerSuccessConfetti();
+    }
+    wasFistBefore = true;
+  } else {
+    heading.innerText = `Hand Open (${count} / 4 Folded)`;
+    wasFistBefore = false;
+    playSound('pop');
+  }
+}
+
+function checkFistQ(btn, isCorrect) {
+  const box = btn.closest('.bg-white');
+  box.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    playSound('correct');
+  } else {
+    btn.classList.add('selected-wrong');
+    playSound('wrong');
+  }
+}
+
+/* ================= SLIDES 7 & 8: TEMPLATE CHECKLIST PROGRESS ================= */
+function updateTemplateProgress() {
+  playSound('pop');
+  const checks = document.querySelectorAll('.tpl-check');
+  const completed = [...checks].filter(c => c.checked).length;
+  document.querySelectorAll('.tpl-count-label').forEach(el => {
+    el.innerText = `${completed} / ${checks.length}`;
+  });
+
+  if (completed === checks.length) {
+    triggerSuccessConfetti();
+  }
+}
+
+/* ================= DOWNLOAD PYTHON STUDENT TEMPLATE ================= */
+function downloadPythonTemplate() {
+  playSound('pop');
+  const templateCode = `GESTURE CONTROLLED OBJECT - STUDENT TEMPLATE
+OpenCV + MediaPipe
+=========================================================
+
+Instructions:
+Complete all the ACTIVITY sections.
+Read the comments carefully.
+
+=========================================================
+=========================================================
+ACTIVITY 1
+Import the required libraries
+
+Import:
+1. cv2
+2. mediapipe
+3. random
+=========================================================
+=========================================================
+ACTIVITY 2
+Initialize MediaPipe Hands
+
+Step 1:
+Access the hands solution
+
+Step 2:
+Create Hands object
+
+Use:
+min_detection_confidence = 0.7
+min_tracking_confidence = 0.7
+
+Step 3:
+Create drawing utility
+=========================================================
+=========================================================
+ACTIVITY 3
+Turn on the webcam
+
+On Mac:
+Use:
+cv2.CAP_AVFOUNDATION
+=========================================================
+=========================================================
+ACTIVITY 4
+Create sprite variables
+
+Create:
+sprite_x
+sprite_y
+sprite_size
+
+Also create:
+sprite_color
+
+Example color format:
+(0, 255, 0)
+
+Create:
+fist_detected
+
+Store:
+False
+=========================================================
+=========================================================
+MAIN LOOP
+=========================================================
+while True:
+# =====================================================
+# ACTIVITY 5
+# Read webcam frame
+#
+# Store:
+# success
+# frame
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 6
+# If frame is not captured:
+# break the loop
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 7
+# Flip the webcam frame horizontally
+#
+# Use:
+# cv2.flip()
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 8
+# Convert frame to grayscale
+#
+# Use:
+# cv2.cvtColor()
+#
+# Hint:
+# cv2.COLOR_BGR2GRAY
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# Get frame dimensions
+# =====================================================
+
+h, w, c = frame.shape
+
+
+# =====================================================
+# Convert frame to RGB
+#
+# MediaPipe works with RGB images
+# =====================================================
+
+rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+
+# =====================================================
+# Process hand detection
+# =====================================================
+
+result = hands.process(rgb_frame)
+
+
+# =====================================================
+# Check if hand is detected
+# =====================================================
+
+if result.multi_hand_landmarks:
+
+
+    # =================================================
+    # ACTIVITY 9
+    # Create loop for detected hands
+    #
+    # Hint:
+    # for hand_landmarks in ...
+    # =================================================
+
+
+
+
+
+
+
+        # =============================================
+        # ACTIVITY 10
+        # Draw hand landmarks
+        #
+        # Use:
+        # mp_draw.draw_landmarks()
+        # =============================================
+
+
+
+
+
+
+
+        # =============================================
+        # ACTIVITY 11
+        # Get index fingertip landmark
+        #
+        # Landmark number:
+        # 8
+        # =============================================
+
+
+
+
+
+
+
+        # =============================================
+        # Convert coordinates
+        #
+        # Convert normalized coordinates
+        # into screen coordinates
+        # =============================================
+
+        x = int(index_tip.x * w)
+        y = int(index_tip.y * h)
+
+
+        # =============================================
+        # ACTIVITY 12
+        # Move the sprite
+        #
+        # Use:
+        # sprite_x
+        # sprite_y
+        #
+        # Make sprite follow the finger
+        # =============================================
+
+
+
+
+
+
+
+        # =============================================
+        # Get thumb tip
+        #
+        # Thumb tip landmark:
+        # 4
+        # =============================================
+
+        thumb_tip = hand_landmarks.landmark[4]
+
+
+        # =============================================
+        # Get index fingertip
+        #
+        # Landmark:
+        # 8
+        # =============================================
+
+        index_tip = hand_landmarks.landmark[8]
+
+
+        # =============================================
+        # ACTIVITY 13
+        # Complete the fingertip landmarks
+        #
+        # Middle fingertip -> 12
+        # Ring fingertip -> 16
+        # Pinky fingertip -> 20
+        # =============================================
+
+
+
+
+
+
+
+        # =============================================
+        # Get finger base joints
+        #
+        # Index base -> 5
+        # Middle base -> 9
+        # Ring base -> 13
+        # Pinky base -> 17
+        # =============================================
+
+        index_base = hand_landmarks.landmark[5]
+        middle_base = hand_landmarks.landmark[9]
+        ring_base = hand_landmarks.landmark[13]
+        pinky_base = hand_landmarks.landmark[17]
+
+
+        # =============================================
+        # Count folded fingers
+        # =============================================
+
+        folded_fingers = 0
+
+
+        # =============================================
+        # If fingertip is below base joint,
+        # finger is folded
+        # =============================================
+
+        if index_tip.y > index_base.y:
+            folded_fingers += 1
+
+        if middle_tip.y > middle_base.y:
+            folded_fingers += 1
+
+        if ring_tip.y > ring_base.y:
+            folded_fingers += 1
+
+        if pinky_tip.y > pinky_base.y:
+            folded_fingers += 1
+
+
+        # =============================================
+        # Detect fist gesture
+        # =============================================
+
+        if folded_fingers >= 4:
+
+
+            if not fist_detected:
+
+
+                # =====================================
+                # ACTIVITY 14
+                # Generate random color
+                #
+                # Use:
+                # random.randint(0, 255)
+                #
+                # Store values in:
+                # sprite_color
+                # =====================================
+
+
+
+
+
+
+
+                fist_detected = True
+
+
+        else:
+
+            fist_detected = False
+
+
+# =====================================================
+# ACTIVITY 15
+# Draw rectangle sprite
+#
+# Use:
+# cv2.rectangle()
+#
+# Draw rectangle on:
+# frame
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 16
+# Display instructions using:
+# cv2.putText()
+#
+# Example:
+# Move finger to move square
+#
+# Make fist to change color
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 17
+# Show output window
+#
+# Use:
+# cv2.imshow()
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 18
+# Detect keyboard input
+#
+# Use:
+# cv2.waitKey(1)
+#
+# Store in:
+# key
+# =====================================================
+
+
+
+
+
+
+
+# =====================================================
+# ACTIVITY 19
+# If user presses 'q'
+#
+# Break the loop
+# =====================================================
+=========================================================
+ACTIVITY 20
+Release webcam
+Close all OpenCV windows
+
+Use:
+cap.release()
+cv2.destroyAllWindows()
+=========================================================
+`;
+
+  const blob = new Blob([templateCode], { type: 'text/x-python' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'gesture_controlled_object_template.py';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ================= SLIDE 9: FINAL QUIZ ================= */
+function checkFinalQuiz(btn, isCorrect) {
+  const row = btn.closest('.flex');
+  row.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected-correct', 'selected-wrong'));
+
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    playSound('correct');
+  } else {
+    btn.classList.add('selected-wrong');
+    playSound('wrong');
+  }
+}
+
+/* Global Listeners */
+document.addEventListener('keydown', e => {
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') handleNextOrFinish();
+  if (e.key === 'ArrowLeft') prevSlide();
+});
+
+window.addEventListener('resize', fitStageToScreen);
+
+window.addEventListener('DOMContentLoaded', () => {
+  currentSlide = 1;
+  initHeaderDots();
+  updateSlideDisplay();
+  fitStageToScreen();
+});
+</script>
+</body>
+</html>
